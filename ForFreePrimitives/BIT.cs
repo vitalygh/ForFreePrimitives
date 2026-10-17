@@ -4,14 +4,14 @@ namespace ForFreePrimitives
 {
 	public class SumBIT
 	{
-		private int[] tree = null;
+		private long[] tree = null;
 
 		public SumBIT(int size)
 		{
-			tree = new int[size + 1];
+			tree = new long[size + 1];
 		}
 
-		public void Update(int i, int v)
+		public void Update(int i, long v)
 		{
 			while (i < tree.Length)
 			{
@@ -20,9 +20,9 @@ namespace ForFreePrimitives
 			}
 		}
 
-		public int Query(int i)
+		public long Query(int i)
 		{
-			var sum = 0;
+			var sum = 0L;
 			while (i > 0)
 			{
 				sum += tree[i];
@@ -31,7 +31,7 @@ namespace ForFreePrimitives
 			return sum;
 		}
 
-		public static void RangeUpdate(SumBIT tree1, SumBIT tree2, int l, int r, int v)
+		public static void RangeUpdate(SumBIT tree1, SumBIT tree2, int l, int r, long v)
 		{
 			tree1.Update(l + 1, v);
 			tree1.Update(r + 2, -v);
@@ -39,7 +39,7 @@ namespace ForFreePrimitives
 			tree2.Update(r + 2, -v * r);
 		}
 
-		public static int RangeQuery(SumBIT tree1, SumBIT tree2, int l, int r)
+		public static long RangeQuery(SumBIT tree1, SumBIT tree2, int l, int r)
 		{
 			var sum = tree1.Query(r + 1) * r - tree2.Query(r + 1);
 			sum -= tree1.Query(l) * (l - 1) - tree2.Query(l);
