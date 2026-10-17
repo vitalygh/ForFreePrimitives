@@ -333,6 +333,163 @@ namespace ForFreePrimitives
 		}
 	}
 
+	public class SqrSumSegmentTree
+	{
+		private class Node
+		{
+			public long sum = 0;
+			public long sumSqr = 0;
+			public long add = 0;
+		}
+
+		private readonly Node[] nodes = null;
+		private readonly int modulo = 0;
+		public int Size => nodes.Length / 4;
+
+		public SqrSumSegmentTree(int count, int modulo = 0)
+		{
+			this.modulo = modulo;
+			nodes = new Node[count * 4];
+			Build(i => 0, 0, 0, Size - 1);
+		}
+
+		public SqrSumSegmentTree(Func<int, long> nums, int count, int modulo = 0)
+		{
+			this.modulo = modulo;
+			nodes = new Node[count * 4];
+			Build(nums, 0, 0, Size - 1);
+		}
+
+		private void Build(Func<int, long> nums, int node, int start, int end)
+		{
+			nodes[node] = new Node();
+			if (start >= end)
+			{
+				var num = nums(start);
+				nodes[node].sum = num;
+				if (modulo > 0)
+					nodes[node].sum %= modulo;
+				nodes[node].sumSqr = num * num;
+				if (modulo > 0)
+					nodes[node].sumSqr %= modulo;
+				return;
+			}
+			var mid = start + (end - start) / 2;
+			Build(nums, 2 * node + 1, start, mid);
+			Build(nums, 2 * node + 2, mid + 1, end);
+			Merge(node);
+		}
+
+		private void Merge(int node)
+		{
+			var left = 2 * node + 1;
+			var right = 2 * node + 2;
+			nodes[node].sum = nodes[left].sum + nodes[right].sum;
+			if (modulo > 0)
+				nodes[node].sum %= modulo;
+			nodes[node].sumSqr = nodes[left].sumSqr + nodes[right].sumSqr;
+			if (modulo > 0)
+				nodes[node].sumSqr %= modulo;
+		}
+
+		public void Update(int left, int right, long val)
+		{
+			Update(0, 0, Size - 1, left, right, val);
+		}
+
+		private void Add(int nodeIndex, long val, long range)
+		{
+			var node = nodes[nodeIndex];
+			var ab = 2L * val * node.sum;
+			if (modulo > 0)
+				ab %= modulo;
+			node.sumSqr += ab;
+			if (modulo > 0)
+			{
+				node.sumSqr %= modulo;
+				node.sumSqr += modulo;
+				node.sumSqr %= modulo;
+			}
+			var bb = range * val * val;
+			if (modulo > 0)
+				bb %= modulo;
+			node.sumSqr += bb;
+			if (modulo > 0)
+				node.sumSqr %= modulo;
+			var sum = range * val;
+			if (modulo > 0)
+				sum %= modulo;
+			node.sum += sum;
+			if (modulo > 0)
+			{
+				node.sum %= modulo;
+				node.sum += modulo;
+				node.sum %= modulo;
+			}
+			node.add += val;
+			if (modulo > 0)
+				node.add %= modulo;
+		}
+
+		private void Push(int node, int start, int end)
+		{
+			var left = 2 * node + 1;
+			var right = 2 * node + 2;
+			var mid = start + (end - start) / 2;
+			if (nodes[node].add != 0)
+			{
+				var val = nodes[node].add;
+				Add(left, val, mid - start + 1);
+				Add(right, val, end - mid);
+				nodes[node].add = 0;
+			}
+		}
+
+		private void Update(int node, int start, int end, int left, int right, long val)
+		{
+			if ((left > end) || (right < start))
+				return;
+			if ((left <= start) && (right >= end))
+			{
+				Add(node, val, end - start + 1);
+				return;
+			}
+			Push(node, start, end);
+			var mid = start + (end - start) / 2;
+			Update(2 * node + 1, start, mid, left, right, val);
+			Update(2 * node + 2, mid + 1, end, left, right, val);
+			Merge(node);
+		}
+
+		public long Query(int right)
+		{
+			return Query(0, 0, Size - 1, 0, right);
+		}
+
+		public long Query(int left, int right)
+		{
+			return Query(0, 0, Size - 1, left, right);
+		}
+
+		private long Query(int node, int start, int end, int left, int right)
+		{
+			if ((left > end) || (right < start))
+				return 0;
+			if ((left <= start) && (right >= end))
+				return nodes[node].sumSqr;
+			Push(node, start, end);
+			var mid = start + (end - start) / 2;
+			var sum = Query(2 * node + 1, start, mid, left, right);
+			if (right > mid)
+			{
+				sum += Query(2 * node + 2, mid + 1, end, left, right);
+				if (modulo > 0)
+					sum %= modulo;
+			}
+			return sum;
+		}
+	}
+
 	public class MajoritySegmentTree
 	{
 		private (int value, int count)[] nodes = null;

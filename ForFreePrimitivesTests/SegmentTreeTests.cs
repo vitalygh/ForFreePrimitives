@@ -44,6 +44,13 @@ namespace ForFreePrimitivesTests
 			new (int first, int last)[] { (-1,-1), (4,4), (3,5), (2,8), (1,8) }),
 		};
 
+		private readonly (int[] nums, int[][] queries, int modulo, int[] result)[] sqrSumSegmentTreeTestcases = new (int[] nums, int[][] queries, int modulo, int[] result)[]
+		{
+			(new int[] {3,3,1,3,3,2,3,2,2,2}, new int[][] {new int[] {0,0,4,3},new int[] {1,8,9},new int[] {0,6,8,1},new int[] {1,1,5},new int[] {0,4,9,2},new int[] {1,4,8},new int[] {0,4,4,3},new int[] {1,8,8},new int[] {0,8,8,2},new int[] {1,4,7},new int[] {0,4,6,1},new int[] {1,4,9},new int[] {0,6,8,2},new int[] {1,9,9},new int[] {0,4,6,2},new int[] {1,9,9},new int[] {0,2,8,3},new int[] {1,8,8},new int[] {0,2,6,1},new int[] {1,2,9}}, 0, new int[] {8,128,166,25,198,308,16,16,144,1094}),
+			(new int[] {129651677,41297297,907817122,881011505,356330753,617814220,982228413,779959228,151633800,843755606}, new int[][] {new int[] {0,1,3,203473614},new int[] {1,5,8},new int[] {0,7,8,735183783},new int[] {1,7,8},new int[] {0,4,7,6727069},new int[] {1,6,8},new int[] {0,3,7,221781036},new int[] {1,7,7},new int[] {0,7,7,807403502},new int[] {1,9,9},new int[] {0,6,8,687455261},new int[] {1,1,5},new int[] {0,1,1,197917794},new int[] {1,4,4},new int[] {0,8,9,205682472},new int[] {1,8,8},new int[] {0,5,9,170167937},new int[] {1,0,5},new int[] {0,5,8,854934320},new int[] {1,9,9}}, 1000000007, new int[] {538929147,725381781,731052439,45811105,672962617,693261696,432488755,778973528,363377008,412108478}),
+			(new int[] {829204646,893902638,686987227,965502130,671756257,430500885,693319688,750190685,762964419,975235476}, new int[][] {new int[] {0,3,5,535451829},new int[] {1,2,9},new int[] {0,6,7,240230809},new int[] {1,2,5},new int[] {0,2,6,619564919},new int[] {1,8,9},new int[] {0,5,7,322009652},new int[] {1,3,6},new int[] {0,9,9,68538876},new int[] {1,1,7},new int[] {0,0,6,299433782},new int[] {1,2,4},new int[] {0,6,7,706843033},new int[] {1,0,3},new int[] {0,9,9,270510892},new int[] {1,4,8},new int[] {0,9,9,536087100},new int[] {1,4,5},new int[] {0,8,8,722868627},new int[] {1,4,6}}, 1000000007, new int[] {781461427,880060939,576561648,493405484,324531720,967141944,99157584,856275002,598615156,837223574}),
+		};
+
 		private readonly int[][] majoritySegmentTreeTestcases = new int[][]
 		{
 			new int[] { 1, 1, 2, 2, 1, 2, 3, 3, 4, 3, 3, 3, 4  },
@@ -106,6 +113,8 @@ namespace ForFreePrimitivesTests
 				ValidateMin(nums, queries, result);
 			foreach (var (nums, segments) in lengthSegmentTreeTestcases)
 				ValidateLength(nums, segments);
+			foreach (var (nums, queries, modulo, result) in sqrSumSegmentTreeTestcases)
+				ValidateSqrSum(nums, queries, modulo, result);
 			foreach (var nums in majoritySegmentTreeTestcases)
 				ValidateMajority(nums);
 			foreach (var (n, edges, maxSizes) in dynamicConnectivityTestCases)
@@ -120,6 +129,24 @@ namespace ForFreePrimitivesTests
 				ValidateMinMaxInBounds();
 				ValidateMinMaxLazy();
 			}
+		}
+
+		private void ValidateSqrSum(int[] nums, int[][] queries, int modulo, int[] result)
+		{
+			var res = new List<int>();
+			var tree = new SqrSumSegmentTree(i => nums[i], nums.Length, modulo);
+			foreach (var q in queries)
+			{
+				if (q[0] == 0)
+					tree.Update(q[1], q[2], q[3]);
+				else if (q[0] == 1)
+					res.Add((int)tree.Query(q[1], q[2]));
+			}
+			if (res.Count != result.Length)
+				Assert.Fail($"[{Tools.Dump(nums)}], {res.Count} != {result.Length}");
+			for (var i = 0; i < res.Count; i += 1)
+				if (res[i] != result[i])
+					Assert.Fail($"[{Tools.Dump(nums)}], {i}: {res[i]} != {result[i]}");
 		}
 
 		private void ValidateMajority(int[] nums)
