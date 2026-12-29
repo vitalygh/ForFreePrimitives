@@ -97,9 +97,9 @@ namespace ForFreePrimitives
             }
         }
 
-        public static void BuildSuffixArray(Func<int, int> data, int[] arr)
+        public static void BuildSuffixArrayLog2N(Func<int, int> data, int[] suf)
         {
-            var n = arr.Length;
+            var n = suf.Length;
             var labels = new int[n];
             for (var i = 0; i < n; i += 1)
                 labels[i] = data(i) + 1;
@@ -131,7 +131,110 @@ namespace ForFreePrimitives
                 hl *= 2;
             }
             for (var i = 0; i < n; i += 1)
-                arr[labels[i]] = i;
+                suf[labels[i]] = i;
+        }
+
+        public static void BuildSuffixArray(Func<int, int> data, int[] suf)
+        {
+            var minVal = data(0);
+            var maxVal = data(0);
+            for (var i = 1; i < suf.Length; i += 1)
+            {
+                maxVal = Math.Max(maxVal, data(i));
+                minVal = Math.Min(minVal, data(i));
+            }
+            var range = maxVal - minVal + 1;
+
+            var N = suf.Length + 1;
+            var s = new int[N];
+            for (var i = 0; i < suf.Length; i += 1)
+                s[i] = data(i) - minVal + 1;
+
+            var cnt = new int[range + 1];
+            for (var i = 0; i < N; i += 1)
+                cnt[s[i]] += 1;
+
+            for (var i = 1; i < cnt.Length; i += 1)
+                cnt[i] += cnt[i - 1];
+
+            var p = new int[N];
+            for (var i = N - 1; i >= 0; i -= 1)
+            {
+                cnt[s[i]] -= 1;
+                p[cnt[s[i]]] = i;
+            }
+
+            var c = new int[N];
+            var classes = 1;
+            c[p[0]] = 0;
+
+            for (var i = 1; i < N; i += 1)
+            {
+                if (s[p[i]] != s[p[i - 1]])
+                    classes += 1;
+
+                c[p[i]] = classes - 1;
+            }
+
+            var pn = new int[N];
+            var cn = new int[N];
+            var cntClasses = new int[N];
+
+            for (var h = 0; (1 << h) < N; h += 1)
+            {
+                var len = 1 << h;
+
+                for (var i = 0; i < N; i += 1)
+                {
+                    pn[i] = p[i] - len;
+                    if (pn[i] < 0)
+                        pn[i] += N;
+                }
+
+                Array.Clear(cntClasses, 0, classes);
+
+                for (var i = 0; i < N; i += 1)
+                    cntClasses[c[pn[i]]] += 1;
+
+                for (var i = 1; i < classes; i += 1)
+                    cntClasses[i] += cntClasses[i - 1];
+
+                for (var i = N - 1; i >= 0; i -= 1)
+                {
+                    var cl = c[pn[i]];
+                    cntClasses[cl] -= 1;
+                    p[cntClasses[cl]] = pn[i];
+                }
+
+                cn[p[0]] = 0;
+                var newClasses = 1;
+
+                for (var i = 1; i < N; i += 1)
+                {
+                    var cur = p[i];
+                    var prev = p[i - 1];
+
+                    var cur1 = c[cur];
+                    var cur2 = c[(cur + len) % N];
+                    var prev1 = c[prev];
+                    var prev2 = c[(prev + len) % N];
+
+                    if (cur1 != prev1 || cur2 != prev2)
+                        newClasses += 1;
+
+                    cn[cur] = newClasses - 1;
+                }
+
+                (c, cn) = (cn, c);
+
+                classes = newClasses;
+
+                if (classes == N)
+                    break;
+            }
+
+            for (var i = 1; i < N; i += 1)
+                suf[i - 1] = p[i];
         }
 
         public static void BuildLCP<T>(Func<int, T> data, int[] suf, int[] lcp) where T : IComparable
