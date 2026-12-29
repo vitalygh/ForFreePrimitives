@@ -328,5 +328,91 @@ namespace ForFreePrimitives
                 yield return (i + 1, (int)h);
             }
         }
+
+        private static void FillNearest(Func<int, int> data, int dataLength, int[] indexes, Func<int, int, bool> condition, bool forward, int start = 0, int end = -1, Stack<int> stack = null)
+        {
+            var offset = 0;
+            if (indexes.Length < dataLength)
+                offset = start;
+            if (forward)
+            {
+                if (end < 0)
+                    end = Math.Min(start + indexes.Length, dataLength);
+                else
+                {
+                    end = end + 1;
+                    end = Math.Min(end, start + indexes.Length);
+                    end = Math.Min(end, dataLength);
+                }
+            }
+            var step = 1;
+            var defVal = dataLength;
+            if (!forward)
+            {
+                if (indexes.Length < dataLength)
+                {
+                    offset = start;
+                    end = start - 1;
+                    start = end + indexes.Length;
+                }
+                else
+                {
+                    var beforeStart = start - 1;
+                    start = (end >= 0) ? end : dataLength - 1;
+                    end = beforeStart;
+                }
+                step = -1;
+                defVal = -1;
+            }
+            if (stack == null)
+                stack = new Stack<int>();
+            for (var i = start; i != end; i += step)
+            {
+                indexes[i - offset] = defVal;
+                while ((stack.Count > 0) && condition(data(stack.Peek()), data(i)))
+                    indexes[stack.Pop() - offset] = i;
+                stack.Push(i);
+            }
+        }
+
+        public static void LeftLesserOrEqual(Func<int, int> data, int dataLength, int[] indexes, int start = 0, int end = -1, Stack<int> stack = null)
+        {
+            FillNearest(data, dataLength, indexes, (x, y) => x >= y, false, start, end, stack);
+        }
+
+        public static void LeftLesser(Func<int, int> data, int dataLength, int[] indexes, int start = 0, int end = -1, Stack<int> stack = null)
+        {
+            FillNearest(data, dataLength, indexes, (x, y) => x > y, false, start, end, stack);
+        }
+
+        public static void LeftGreaterOrEqual(Func<int, int> data, int dataLength, int[] indexes, int start = 0, int end = -1, Stack<int> stack = null)
+        {
+            FillNearest(data, dataLength, indexes, (x, y) => x <= y, false, start, end, stack);
+        }
+
+        public static void LeftGreater(Func<int, int> data, int dataLength, int[] indexes, int start = 0, int end = -1, Stack<int> stack = null)
+        {
+            FillNearest(data, dataLength, indexes, (x, y) => x < y, false, start, end, stack);
+        }
+
+        public static void RightLesserOrEqual(Func<int, int> data, int dataLength, int[] indexes, int start = 0, int end = -1, Stack<int> stack = null)
+        {
+            FillNearest(data, dataLength, indexes, (x, y) => x >= y, true, start, end, stack);
+        }
+
+        public static void RightLesser(Func<int, int> data, int dataLength, int[] indexes, int start = 0, int end = -1, Stack<int> stack = null)
+        {
+            FillNearest(data, dataLength, indexes, (x, y) => x > y, true, start, end, stack);
+        }
+
+        public static void RightGreaterOrEqual(Func<int, int> data, int dataLength, int[] indexes, int start = 0, int end = -1, Stack<int> stack = null)
+        {
+            FillNearest(data, dataLength, indexes, (x, y) => x <= y, true, start, end, stack);
+        }
+
+        public static void RightGreater(Func<int, int> data, int dataLength, int[] indexes, int start = 0, int end = -1, Stack<int> stack = null)
+        {
+            FillNearest(data, dataLength, indexes, (x, y) => x < y, true, start, end, stack);
+        }
     }
 }
