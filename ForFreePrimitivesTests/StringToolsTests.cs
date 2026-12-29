@@ -244,9 +244,13 @@ namespace ForFreePrimitivesTests
 
 		private void ValidateSuffixArray(string text, int[] arr)
 		{
-			var suf = new int[text.Length];
-			StringTools.BuildSuffixArray(i => text[i], suf);
-			if (!Enumerable.SequenceEqual(suf, arr))
+			var suf1 = new int[text.Length];
+			StringTools.BuildSuffixArrayLog2N(i => text[i], suf1);
+			if (!Enumerable.SequenceEqual(suf1, arr))
+				Assert.Fail($"Testcase failed: \"{text}\", new int[] {{ {Tools.Dump(arr)} }}");
+			var suf2 = new int[text.Length];
+			StringTools.BuildSuffixArray(i => text[i], suf2);
+			if (!Enumerable.SequenceEqual(suf2, arr))
 				Assert.Fail($"Testcase failed: \"{text}\", new int[] {{ {Tools.Dump(arr)} }}");
 		}
 
