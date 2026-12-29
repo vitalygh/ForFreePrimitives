@@ -133,6 +133,21 @@ namespace ForFreePrimitivesTests
 			("abcabxabcd", new int[] { 0,6,3,1,7,4,2,8,9,5 }, new int[] { 3,2,0,2,1,0,1,0,0,-1 }),
 		};
 
+		private static readonly (string data, int hashLength, int mul, int mod, int[] result)[] rollingHashTestcases = new (string data, int hashLength, int mul, int mod, int[] result)[]
+		{
+			("a", 1, 10, 1000, new[] { 97 }),
+			("abc", 3, 31, 997, new[] { 642 }),
+			("abcd", 2, 31, 997, new[] { 114, 146, 178 }),
+			("abc", 1, 10, 1000, new[] { 97, 98, 99 }),
+			("aaaa", 2, 10, 1000, new[] { 67, 67, 67 }),
+			("hello", 2, 31, 1000000007, new[] { 3325, 3239, 3456, 3459 }),
+			("abcde", 3, 2, 1000, new[] { 683, 690, 697 }),
+			("abcd", 4, 2, 100, new[] { 66 }),
+			("hello", 5, 10, 1000000000, new[] { 1152991 }),
+			("ab", 5, 10, 1000, new int[] {}),
+			("", 1, 10, 1000, new int[] {}),
+		};
+
 		private void ProcessDefinedTestCases()
 		{
 			foreach ((var text, var pattern, _) in kmpTestcases)
@@ -145,6 +160,8 @@ namespace ForFreePrimitivesTests
 				ValidateSuffixArray(text, arr);
 			foreach (var (text, suf, lcp) in lcpTestcases)
 				ValidateLCP(text, suf, lcp);
+			foreach (var (text, hashLength, mul, mod, result) in rollingHashTestcases)
+				ValidateRollingHash(text, hashLength, mul, mod, result);
 		}
 
 		private List<int> GetValidResult(string text, string pattern)
@@ -260,6 +277,16 @@ namespace ForFreePrimitivesTests
 			StringTools.BuildLCP(i => text[i], suf, result);
 			if (!Enumerable.SequenceEqual(lcp, result))
 				Assert.Fail($"Testcase failed: \"{text}\", new int[] {{ {Tools.Dump(suf)} }}, new int[] {{ {Tools.Dump(lcp)} }}");
+		}
+
+		private void ValidateRollingHash(string text, int hashLength, int mul, int mod, int[] result)
+		{
+			var size = Math.Max(0, text.Length - hashLength + 1);
+			var hash = new int[size];
+			foreach (var (i, h) in StringTools.RollingHash(i => text[i], text.Length, hashLength, mul, mod))
+				hash[i] = h;
+			if (!Enumerable.SequenceEqual(hash, result))
+				Assert.Fail($"Testcase failed: \"{text}\", {hashLength}, {mul}, {mod}, new int[] {{ {Tools.Dump(result)} }}");
 		}
 	}
 }

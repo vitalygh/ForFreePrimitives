@@ -296,5 +296,37 @@ namespace ForFreePrimitives
                 }
             }
         }
+
+        public static IEnumerable<(int i, int h)> RollingHash(Func<int, int> data, int dataLength, int hashLength, int mul = 101, int mod = 1000000007)
+        {
+            if (hashLength > dataLength)
+                yield break;
+            var p = 1L;
+            var h = 0L;
+            for (var i = 0; i < hashLength; i += 1)
+            {
+                h *= mul;
+                h %= mod;
+                h += data(i);
+                h %= mod;
+                h += mod;
+                h %= mod;
+                p *= mul;
+                p %= mod;
+            }
+            yield return (0, (int)h);
+            for (var i = 0; i < dataLength - hashLength; i += 1)
+            {
+                h *= mul;
+                h %= mod;
+                h -= p * data(i) % mod;
+                h %= mod;
+                h += data(i + hashLength);
+                h %= mod;
+                h += mod;
+                h %= mod;
+                yield return (i + 1, (int)h);
+            }
+        }
     }
 }
